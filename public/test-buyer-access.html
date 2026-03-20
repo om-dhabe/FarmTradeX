@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Access Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🧪 Buyer Product Access Test</h1>
+    <p>This page tests the buyer restriction middleware with admin contact messages.</p>
+
+    <div>
+        <button class="btn btn-primary" onclick="testAjaxAccess()">Test AJAX Product Access</button>
+        <button class="btn btn-danger" onclick="testWebAccess()">Test Web Product Access</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        function testAjaxAccess() {
+            axios.get('/trader/products/create', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => {
+                    showResult('success', 'Access granted!', response.data);
+                })
+                .catch(error => {
+                    if (error.response && error.response.status === 403) {
+                        const data = error.response.data;
+                        showResult('error', 'Access Denied (AJAX)', {
+                            message: data.message,
+                            contactInfo: data.contact_info
+                        });
+
+                        // Show SweetAlert with contact information
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Access Denied',
+                            html: `
+                            <p>${data.message}</p>
+                            <hr>
+                            <p><strong>${data.contact_info.action}</strong></p>
+                            <p>${data.contact_info.message}</p>
+                        `,
+                            confirmButtonText: 'Contact Admin',
+                            showCancelButton: true,
+                            cancelButtonText: 'Close'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                // Simulate contact admin action
+                                Swal.fire({
+                                    icon: 'info',
+                                    title: 'Contact Admin',
+                                    text: 'Please reach out to our admin team at admin@mahamandi.com or call +91-XXXX-XXXX-XX for account upgrade assistance.',
+                                    confirmButtonText: 'Got it!'
+                                });
+                            }
+                        });
+                    } else {
+                        showResult('error', 'Other Error', error.response ? error.response.data : error.message);
+                    }
+                });
+        }
+
+        function testWebAccess() {
+            // For web access test, we'll show what would happen
+            Swal.fire({
+                icon: 'info',
+                title: 'Web Access Test',
+                html: `
+                    <p><strong>What happens when a buyer tries to access product management:</strong></p>
+                    <ol style="text-align: left;">
+                        <li>User clicks "Add Product" or visits /trader/products/create</li>
+                        <li>Middleware intercepts the request</li>
+                        <li>Redirects to /trader/dashboard</li>
+                        <li>Shows flash message: "Access denied! Buyers cannot add products. To become a seller and add your products, please contact our admin team for account upgrade assistance."</li>
+                    </ol>
+                `,
+                confirmButtonText: 'Understand'
+            });
+        }
+
+        function showResult(type, title, data) {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${type}`;
+
+            let content = `<h3>${title}</h3>`;
+            if (typeof data === 'object') {
+                content += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } else {
+                content += `<p>${data}</p>`;
+            }
+
+            resultDiv.innerHTML = content;
+            resultsDiv.appendChild(resultDiv);
+        }
+    </script>
+</body>
+
+</html>

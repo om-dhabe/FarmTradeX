@@ -1,0 +1,59 @@
+#!/bin/bash
+# Post-receive hook for production deployment
+
+# Configuration
+TARGET="/path/to/your/production/directory"  # Update this path
+GIT_DIR="/home/mahamandi/repos/mahamandi.git"
+BRANCH="main"
+
+# Read the pushed branch
+while read oldrev newrev ref
+do
+    # Check if main branch was pushed
+    if [[ $ref =~ .*/main$ ]];
+    then
+        echo "🚀 Deploying main branch to production..."
+
+        # Checkout the latest code
+        echo "📦 Checking out files..."
+        git --work-tree=$TARGET --git-dir=$GIT_DIR checkout -f $BRANCH
+
+        # Navigate to target directory
+        cd $TARGET
+
+        # Install/update Composer dependencies
+        echo "📚 Installing Composer dependencies..."
+        composer install --no-dev --optimize-autoloader --no-interaction
+
+        # Install/update NPM dependencies
+        echo "📦 Installing NPM dependencies..."
+        npm ci
+
+        # Build assets
+        echo "🏗️  Building assets..."
+        npm run build
+
+        # Run database migrations (if needed)
+        # echo "🗄️  Running migrations..."
+        # php artisan migrate --force
+
+        # Clear and cache config
+        echo "🧹 Clearing caches..."
+        php artisan config:clear
+        php artisan cache:clear
+        php artisan route:clear
+        php artisan view:clear
+
+        echo "📝 Optimizing..."
+        php artisan config:cache
+        php artisan route:cache
+        php artisan view:cache
+
+        # Set permissions
+        echo "🔐 Setting permissions..."
+        chmod -R 775 storage bootstrap/cache
+        chown -R www-data:www-data storage bootstrap/cache
+
+        echo "✅ Deployment completed successfully!"
+    fi
+done

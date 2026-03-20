@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-01-23T13:03:00.000Z" agent="Mozilla/5.0" etag="dfd-mahamandi" version="22.1.0" type="device">
+  <diagram id="dfd-level-0" name="Level 0 DFD">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- External Entities -->
+        <mxCell id="buyer" value="Buyer (Trader)" style="shape=umlActor;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="200" width="80" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="seller" value="Seller (Trader)" style="shape=umlActor;whiteSpace=wrap=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="450" width="80" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" value="Admin" style="shape=umlActor;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="700" width="80" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- System Boundary -->
+        <mxCell id="system" value="Mahamandi Platform" style="shape=rect;whiteSpace=wrap;html=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="100" width="800" height="800" as="geometry" />
+        </mxCell>
+        
+        <!-- Level 0 Processes -->
+        <mxCell id="p1" value="1.0 Product Management" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="150" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="2.0 Cart &amp; Checkout" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="280" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" value="3.0 Order Processing" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="420" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" value="4.0 Payment Processing" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="560" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" value="5.0 Shipping &amp; Logistics" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="700" width="160" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Stores -->
+        <mxCell id="ds1" value="D1 Products" style="shape=cylinder;whiteSpace=wrap;html=1;bounded=1;" vertex="1" parent="1">
+          <mxGeometry x="750" y="150" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ds2" value="D2 Orders" style="shape=cylinder;whiteSpace=wrap;html=1;bounded=1;" vertex="1" parent="1">
+          <mxGeometry x="750" y="280" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ds3" value="D3 Users" style="shape=cylinder;whiteSpace=wrap;html=1;bounded=1;" vertex="1" parent="1">
+          <mxGeometry x="750" y="420" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ds4" value="D4 Inventory" style="shape=cylinder;whiteSpace=wrap;html=1;bounded=1;" vertex="1" parent="1">
+          <mxGeometry x="750" y="560" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ds5" value="D5 Payments" style="shape=cylinder;whiteSpace=wrap;html=1;bounded=1;" vertex="1" parent="1">
+          <mxGeometry x="750" y="700" width="120" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- External Systems -->
+        <mxCell id="ext1" value="Razorpay Payment Gateway" style="shape=rect;whiteSpace=wrap;html=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="560" width="140" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ext2" value="Email/SMS Service" style="shape=rect;whiteSpace=wrap;html=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="420" width="140" height="90" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Flows - Buyer -->
+        <mxCell id="df1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="buyer" target="p2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="df2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p1" target="buyer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Flows - Seller -->
+        <mxCell id="df3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="seller" target="p1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="df4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p5" target="seller">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Flows - Admin -->
+        <mxCell id="df5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="admin" target="p3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="df6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p3" target="admin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Process to Data Store -->
+        <mxCell id="df7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p1" target="ds1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="df8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="ds1" target="p1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="df9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p3" target="ds2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="df10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="ds2" target="p3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Payment Gateway -->
+        <mxCell id="df11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p4" target="ext1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="df12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="ext1" target="p4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+  
+  <diagram id="dfd-level-1" name="Level 1 DFD - Order Processing">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Parent Process -->
+        <mxCell id="p3-parent" value="3.0 Order Processing" style="shape=rect;whiteSpace=wrap;html=1;rounded=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="100" width="700" height="600" as="geometry" />
+        </mxCell>
+        
+        <!-- Level 1 Processes -->
+        <mxCell id="p3-1" value="3.1 Validate &amp; Create Order" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="160" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-2" value="3.2 Split to Traders" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="160" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-3" value="3.3 Manage Fulfillment" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="300" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-4" value="3.4 Handle Cancellations" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="300" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3-5" value="3.5 Calculate Commissions" style="shape=ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="450" width="140" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Stores -->
+        <mxCell id="ds2-1" value="Orders" style="shape=cylinder;whiteSpace=wrap;html=1;bounded=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="550" width="100" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ds2-2" value="TraderOrders" style="shape=cylinder;whiteSpace=wrap;html=1;bounded=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="550" width="100" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ds2-3" value="Commissions" style="shape=cylinder;whiteSpace=wrap;html=1;bounded=1;" vertex="1" parent="1">
+          <mxGeometry x="650" y="550" width="100" height="70" as="geometry" />
+        </mxCell>
+        
+        <!-- External Entity -->
+        <mxCell id="admin-l1" value="Admin" style="shape=umlActor;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="250" width="60" height="100" as="geometry" />
+        </mxCell>
+        
+        <!-- Data Flows -->
+        <mxCell id="l1-df1" value="PO Data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="admin-l1" target="p3-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-df2" value="Confirm Order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="admin-l1" target="p3-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-df3" value="Order Items" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p3-1" target="p3-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-df4" value="Split Orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p3-2" target="p3-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-df5" value="Fulfillment Status" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p3-3" target="admin-l1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-df6" value="Cancel Request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="admin-l1" target="p3-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-df7" value="Order Data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p3-1" target="ds2-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-df8" value="Trader Order Data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p3-2" target="ds2-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-df9" value="Calculate from SubCategory" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="ds2-2" target="p3-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1-df10" value="Commission Records" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="p3-5" target="ds2-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

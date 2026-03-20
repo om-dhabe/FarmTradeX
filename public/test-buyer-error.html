@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Buyer Restrictions</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow">
+                    <div class="card-header bg-danger text-white">
+                        <h4 class="mb-0">🚫 Buyer Access Test</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <strong>Test Scenario:</strong> Simulate a buyer trying to access product management
+                            features.
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>🌐 Web Request Test</h5>
+                                <p class="text-muted">Normal browser navigation (should redirect with flash message)</p>
+                                <button class="btn btn-outline-primary w-100 mb-2"
+                                    onclick="testWebAccess('/trader/products')">Test "My Products"</button>
+                                <button class="btn btn-outline-success w-100 mb-2"
+                                    onclick="testWebAccess('/trader/products/create')">Test "Add Product"</button>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h5>🔄 AJAX Request Test</h5>
+                                <p class="text-muted">JavaScript requests (should return 403 JSON)</p>
+                                <button class="btn btn-outline-warning w-100 mb-2"
+                                    onclick="testAjaxAccess('/trader/products')">AJAX "My Products"</button>
+                                <button class="btn btn-outline-info w-100 mb-2"
+                                    onclick="testAjaxAccess('/trader/products/create')">AJAX "Add Product"</button>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h5>📊 Test Results</h5>
+                            <div id="results" class="border p-3 bg-light" style="min-height: 200px;">
+                                <p class="text-muted">Click a test button to see results...</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="alert alert-info">
+                                <h6>Expected Results:</h6>
+                                <ul class="mb-0">
+                                    <li><strong>Web Requests:</strong> Should redirect to dashboard and show error
+                                        message</li>
+                                    <li><strong>AJAX Requests:</strong> Should return 403 status with JSON error
+                                        containing contact info</li>
+                                    <li><strong>Error Message:</strong> "Access denied! Buyers cannot add products..."
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testWebAccess(url) {
+            const results = document.getElementById('results');
+            results.innerHTML = `<div class="text-center"><div class="spinner-border text-primary"></div><p>Testing web access to ${url}...</p></div>`;
+
+            // Create a form and submit it (simulates normal web navigation)
+            const form = document.createElement('form');
+            form.method = 'GET';
+            form.action = url;
+            form.style.display = 'none';
+            document.body.appendChild(form);
+
+            // Note: This will actually navigate away from the page
+            // In a real test, you'd need to use a backend endpoint
+            alert(`This would navigate to ${url}. Check your browser network tab for the actual redirect.`);
+
+            // Alternative: Use fetch but set headers to simulate web request
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                    'Cache-Control': 'no-cache'
+                }
+            })
+                .then(response => {
+                    if (response.redirected) {
+                        showResult('warning', `Web Request to ${url}`, {
+                            status: 'Redirected',
+                            redirected_to: response.url,
+                            message: 'User should see flash error message on dashboard'
+                        });
+                    } else {
+                        showResult('success', `Web Request to ${url}`, {
+                            status: response.status,
+                            message: 'Unexpected: Access was granted!'
+                        });
+                    }
+                })
+                .catch(error => {
+                    showResult('danger', `Web Request to ${url}`, {
+                        error: error.message,
+                        note: 'This might be due to CORS or other browser restrictions'
+                    });
+                });
+        }
+
+        function testAjaxAccess(url) {
+            const results = document.getElementById('results');
+            results.innerHTML = `<div class="text-center"><div class="spinner-border text-warning"></div><p>Testing AJAX access to ${url}...</p></div>`;
+
+            axios.get(url, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => {
+                    showResult('success', `AJAX Request to ${url}`, {
+                        status: response.status,
+                        message: 'Unexpected: Access was granted!',
+                        data: response.data
+                    });
+                })
+                .catch(error => {
+                    if (error.response && error.response.status === 403) {
+                        const data = error.response.data;
+                        showResult('danger', `AJAX Request to ${url}`, {
+                            status: '403 Forbidden',
+                            message: data.message || 'Access denied',
+                            contact_info: data.contact_info || 'Not provided',
+                            full_response: data
+                        });
+
+                        // Show SweetAlert with the error
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Access Denied',
+                            text: data.message || 'You do not have permission to access this resource.',
+                            footer: data.contact_info ? `<small>${data.contact_info.message}</small>` : ''
+                        });
+                    } else {
+                        showResult('warning', `AJAX Request to ${url}`, {
+                            status: error.response ? error.response.status : 'Network Error',
+                            message: error.message,
+                            note: 'This might indicate a different type of error'
+                        });
+                    }
+                });
+        }
+
+        function showResult(type, title, data) {
+            const results = document.getElementById('results');
+            const alertClass = `alert-${type}`;
+            const icon = type === 'success' ? '✅' : type === 'danger' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+
+            results.innerHTML = `
+                <div class="alert ${alertClass}">
+                    <h6>${icon} ${title}</h6>
+                    <pre style="white-space: pre-wrap; font-size: 0.9em;">${JSON.stringify(data, null, 2)}</pre>
+                </div>
+            `;
+        }
+
+        // Test if user is authenticated (you can modify this)
+        document.addEventListener('DOMContentLoaded', function () {
+            // Add a note about authentication
+            const results = document.getElementById('results');
+            results.innerHTML += `
+                <div class="alert alert-secondary">
+                    <small><strong>Note:</strong> These tests assume you are logged in as a buyer (user_type = 3).
+                    If you're not authenticated or have a different user type, the results may vary.</small>
+                </div>
+            `;
+        });
+    </script>
+</body>
+
+</html>

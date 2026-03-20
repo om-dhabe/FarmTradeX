@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Sidebar Access Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">🧪 Buyer Sidebar Access Test</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Test what happens when buyers click on product management links from the
+                            sidebar.</p>
+
+                        <div class="row g-3">
+                            <!-- Simulate Sidebar -->
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <small class="text-muted">Trader Sidebar</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="nav-heading small text-uppercase fw-bold text-muted mb-2">Product
+                                            Management</div>
+
+                                        <a href="#" class="btn btn-outline-primary w-100 mb-2"
+                                            onclick="testMyProducts()">
+                                            <i class="bi bi-box-seam me-2"></i>My Products
+                                        </a>
+
+                                        <a href="#" class="btn btn-outline-success w-100" onclick="testAddProduct()">
+                                            <i class="bi bi-plus-circle me-2"></i>Add New Product
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Results -->
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <small class="text-muted">Test Results</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="results">
+                                            <p class="text-muted">Click on the sidebar links to test buyer access
+                                                restrictions.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="alert alert-info">
+                                <h6><i class="bi bi-info-circle me-2"></i>Expected Behavior:</h6>
+                                <ul class="mb-0">
+                                    <li><strong>Web Requests:</strong> Redirect to dashboard with flash error message
+                                    </li>
+                                    <li><strong>AJAX Requests:</strong> Return 403 JSON with contact admin guidance</li>
+                                    <li><strong>Error Message:</strong> "Access denied! Buyers cannot add products. To
+                                        become a seller and add your products, please contact our admin team for account
+                                        upgrade assistance."</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testMyProducts() {
+            const resultDiv = document.getElementById('results');
+            resultDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"></div><p>Testing "My Products" access...</p></div>';
+
+            // Test web request
+            axios.get('/trader/products', {
+                headers: {
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+                }
+            })
+                .then(response => {
+                    showResult('success', 'My Products - Access Granted', 'Unexpected: Access was allowed!');
+                })
+                .catch(error => {
+                    if (error.response && error.response.status === 302) {
+                        showResult('warning', 'My Products - Access Denied (Web)', {
+                            status: 'Redirected to Dashboard',
+                            message: 'Flash message will show the access denied error',
+                            redirect: 'Typical web behavior - user sees error on dashboard'
+                        });
+                    } else {
+                        testMyProductsAjax(); // Try AJAX version
+                    }
+                });
+        }
+
+        function testMyProductsAjax() {
+            // Test AJAX request
+            axios.get('/trader/products', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => {
+                    showResult('success', 'My Products - AJAX Access Granted', 'Unexpected: AJAX access was allowed!');
+                })
+                .catch(error => {
+                    if (error.response && error.response.status === 403) {
+                        const data = error.response.data;
+                        showResult('danger', 'My Products - Access Denied (AJAX)', data);
+
+                        showContactAdminAlert(data);
+                    } else {
+                        showResult('warning', 'My Products - Other Error', error.response ? error.response.data : error.message);
+                    }
+                });
+        }
+
+        function testAddProduct() {
+            const resultDiv = document.getElementById('results');
+            resultDiv.innerHTML = '<div class="text-center"><div class="spinner-border text-success" role="status"></div><p>Testing "Add New Product" access...</p></div>';
+
+            // Test web request first
+            axios.get('/trader/products/create', {
+                headers: {
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+                }
+            })
+                .then(response => {
+                    showResult('success', 'Add Product - Access Granted', 'Unexpected: Access was allowed!');
+                })
+                .catch(error => {
+                    if (error.response && error.response.status === 302) {
+                        showResult('warning', 'Add Product - Access Denied (Web)', {
+                            status: 'Redirected to Dashboard',
+                            message: 'Flash message will show the access denied error',
+                            redirect: 'Typical web behavior - user sees error on dashboard'
+                        });
+                    } else {
+                        testAddProductAjax(); // Try AJAX version
+                    }
+                });
+        }
+
+        function testAddProductAjax() {
+            // Test AJAX request
+            axios.get('/trader/products/create', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => {
+                    showResult('success', 'Add Product - AJAX Access Granted', 'Unexpected: AJAX access was allowed!');
+                })
+                .catch(error => {
+                    if (error.response && error.response.status === 403) {
+                        const data = error.response.data;
+                        showResult('danger', 'Add Product - Access Denied (AJAX)', data);
+
+                        showContactAdminAlert(data);
+                    } else {
+                        showResult('warning', 'Add Product - Other Error', error.response ? error.response.data : error.message);
+                    }
+                });
+        }
+
+        function showResult(type, title, data) {
+            const resultDiv = document.getElementById('results');
+
+            let alertClass = 'alert-' + type;
+            let icon = type === 'success' ? 'bi-check-circle' :
+                type === 'danger' ? 'bi-x-circle' :
+                    type === 'warning' ? 'bi-exclamation-triangle' : 'bi-info-circle';
+
+            let content = `
+                <div class="alert ${alertClass}">
+                    <h6><i class="bi ${icon} me-2"></i>${title}</h6>
+                    <pre class="mb-0" style="white-space: pre-wrap; font-size: 0.9em;">${typeof data === 'object' ? JSON.stringify(data, null, 2) : data}</pre>
+                </div>
+            `;
+
+            resultDiv.innerHTML = content;
+        }
+
+        function showContactAdminAlert(data) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Access Denied',
+                html: `
+                    <div class="text-start">
+                        <p><strong>Message:</strong></p>
+                        <p class="text-muted">${data.message}</p>
+                        <hr>
+                        <p><strong>${data.contact_info.action}:</strong></p>
+                        <p class="text-info">${data.contact_info.message}</p>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Contact Admin',
+                confirmButtonColor: '#0d6efd',
+                cancelButtonText: 'Close',
+                width: '500px'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Contact Information',
+                        html: `
+                            <div class="text-start">
+                                <p><strong>Admin Contact:</strong></p>
+                                <p>📧 Email: admin@mahamandi.com</p>
+                                <p>📞 Phone: +91-XXXX-XXXX-XX</p>
+                                <p>💬 Support: Available 9 AM - 6 PM</p>
+                                <hr>
+                                <p class="text-muted small">Request account upgrade from Buyer to Seller/Both to start adding products.</p>
+                            </div>
+                        `,
+                        confirmButtonText: 'Got it!',
+                        confirmButtonColor: '#198754'
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

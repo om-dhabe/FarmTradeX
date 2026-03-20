@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Mail\ProductApprovedMail;
+use App\Models\Product;
+
+class SendProductApprovedJob extends BaseNotificationJob
+{
+    public function __construct(
+        public Product $product
+    ) {}
+
+    protected function getNotificationType(): string
+    {
+        return 'product_approved';
+    }
+
+    protected function getRecipientEmail(): string
+    {
+        return $this->product->trader->email;
+    }
+
+    protected function getRecipientId(): int
+    {
+        return $this->product->trader->id;
+    }
+
+    protected function getRecipientType(): string
+    {
+        return 'trader';
+    }
+
+    protected function getRelatedModelType(): string
+    {
+        return 'Product';
+    }
+
+    protected function getRelatedModelId(): int
+    {
+        return $this->product->id;
+    }
+
+    protected function getMailable()
+    {
+        return new ProductApprovedMail($this->product);
+    }
+}
